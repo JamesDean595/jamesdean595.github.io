@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Intro to Macro Practice Exam - Final Review</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --soft: #f1f5f9;
+      --accent: #0f172a;
+      --correct-bg: #dcfce7;
+      --correct-border: #22c55e;
+      --incorrect-bg: #ffe4e6;
+      --incorrect-border: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+      display: grid;
+      gap: 24px;
+      grid-template-columns: 280px 1fr;
+    }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    }
+    .sidebar {
+      padding: 20px;
+      position: sticky;
+      top: 20px;
+      height: fit-content;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.8rem;
+      line-height: 1.2;
+    }
+    .muted {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+    .progress {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .stat {
+      background: var(--soft);
+      border-radius: 18px;
+      padding: 12px;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+    }
+    .btn {
+      width: 100%;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+    .btn.primary {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+    }
+    .navigator {
+      margin-top: 18px;
+    }
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .nav-btn {
+      height: 40px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .nav-btn.current {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px #cbd5e1;
+    }
+    .nav-btn.correct {
+      background: var(--correct-bg);
+    }
+    .nav-btn.incorrect {
+      background: var(--incorrect-bg);
+    }
+    .main {
+      padding: 28px;
+    }
+    .question-number {
+      color: var(--muted);
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+    }
+    .question-text {
+      font-size: 1.8rem;
+      line-height: 1.3;
+      margin: 8px 0 0 0;
+    }
+    .choices {
+      margin-top: 24px;
+      display: grid;
+      gap: 12px;
+    }
+    .choice {
+      width: 100%;
+      text-align: left;
+      border-radius: 18px;
+      padding: 16px;
+      line-height: 1.45;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .choice:hover {
+      background: #f8fafc;
+    }
+    .choice.selected {
+      border-color: var(--accent);
+      background: var(--soft);
+    }
+    .choice.correct {
+      border-color: var(--correct-border);
+      background: var(--correct-bg);
+    }
+    .choice.incorrect {
+      border-color: var(--incorrect-border);
+      background: var(--incorrect-bg);
+    }
+    .feedback {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 16px;
+      font-size: 0.98rem;
+      line-height: 1.5;
+    }
+    .feedback.correct {
+      background: var(--correct-bg);
+      color: #14532d;
+    }
+    .feedback.incorrect {
+      background: var(--incorrect-bg);
+      color: #881337;
+    }
+    .controls {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .controls .btn {
+      width: auto;
+      margin-top: 0;
+      padding: 12px 18px;
+    }
+    .footer-nav {
+      margin-top: 28px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .footer-nav .btn {
+      width: auto;
+      margin-top: 0;
+      padding: 12px 18px;
+    }
+    .choice-icon {
+      margin-right: 8px;
+      font-weight: 700;
+    }
+    @media (max-width: 900px) {
+      .wrap {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        position: static;
+      }
+      .question-text {
+        font-size: 1.45rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <aside class="panel sidebar" aria-label="Exam progress and navigation">
+      <div>
+        <h1>Intro to Macro Practice Exam</h1>
+      </div>
+
+      <div style="margin-top:18px;">
+        <div class="progress-row">
+          <span>Progress</span>
+          <span id="progressText">0 / 30</span>
+        </div>
+        <div class="progress"><div id="progressBar" class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="30" aria-label="Exam progress"></div></div>
+      </div>
+
+      <div class="stats" style="margin-top:18px;">
+        <div class="stat">
+          <div class="stat-label" id="scoreLabel">Score</div>
+          <div class="stat-value" id="scoreValue" aria-labelledby="scoreLabel">0</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" id="percentLabel">Percent</div>
+          <div class="stat-value" id="percentValue" aria-labelledby="percentLabel">0%</div>
+        </div>
+      </div>
+
+      <button class="btn primary" id="restartBtn">Restart exam</button>
+
+      <div class="navigator" aria-label="Question navigator">
+        <div style="font-weight:600; font-size:0.95rem;" aria-hidden="true">Question navigator</div>
+        <div class="nav-grid" id="navGrid" role="group" aria-label="Jump to question"></div>
+      </div>
+    </aside>
+
+    <main class="panel main" aria-label="Exam questions">
+      <div class="question-number" id="questionNumber" aria-live="polite"></div>
+      <h2 class="question-text" id="questionText" tabindex="-1"></h2>
+
+      <div class="choices" id="choices" role="group" aria-labelledby="questionText"></div>
+
+      <div class="controls">
+        <button class="btn primary" id="checkBtn">Check answer</button>
+      </div>
+
+      <div id="feedback" aria-live="polite" aria-atomic="true"></div>
+
+      <div class="footer-nav">
+        <button class="btn" id="prevBtn">Previous</button>
+        <button class="btn" id="nextBtn">Next</button>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const questions = [{"id": 1, "prompt": "The basic goal of economics is to", "choices": ["a. control the effects of government action.", "b. determine how to distribute all that is produced in an economy.", "c. address the scarcity problem created because the population’s desire for goods exceeds the ability to produce them.", "d. control tastes and wishes so that there will be enough resources to produce all the goods and services that people want."], "correct": 2, "feedback": "Economics is fundamentally about scarcity and how societies allocate limited resources to satisfy unlimited wants."}, {"id": 2, "prompt": "An opportunity cost", "choices": ["a. can be measured only when the decision involves expenditures of money.", "b. can be measured only when the decision involves spending time on one thing.", "c. is impossible to measure.", "d. is equal to the value of what is given up to make a purchase or take an action."], "correct": 3, "feedback": "Opportunity cost is the value of the next-best alternative you give up when making a choice."}, {"id": 3, "prompt": "Specialization and trade allow individuals to", "choices": ["a. consume outside their own production possibilities frontiers (PPFs).", "b. shift their PPFs outward.", "c. produce more goods with less technology.", "d. eliminate scarcity."], "correct": 0, "feedback": "Trade lets people consume beyond what they could produce alone by specializing according to comparative advantage."}, {"id": 4, "prompt": "What is market demand?", "choices": ["a. the subtraction of the individual quantities demanded by each buyer in a market at each price", "b. the addition of the individual prices at each level of quantity", "c. the multiplication of the prices of each product by the individual quantities demanded by each buyer in a market", "d. the addition of the individual quantities demanded by each buyer in a market at each price"], "correct": 3, "feedback": "Market demand is found by horizontally summing the quantities demanded by all buyers at each price."}, {"id": 5, "prompt": "In 2012, real GDP was $600.6 and the GDP deflator was 120. Using this, what was the value of nominal GDP in 2012?", "choices": ["a. $480.60", "b. $955.50", "c. $1,146.60", "d. $720.72"], "correct": 3, "feedback": "Nominal GDP = Real GDP × (GDP deflator / 100) = 600.6 × 1.20 = 720.72."}, {"id": 6, "prompt": "Suppose that the consumer price index of a country was 160 at Year 1 and 164 at the end of Year 2. What was the country’s inflation rate during Year 2?", "choices": ["a. 5 percent", "b. 2.5 percent", "c. 32 percent", "d. 64 percent"], "correct": 1, "feedback": "Inflation is the percent change in the CPI, so (164 − 160) / 160 = 0.025, or 2.5%."}, {"id": 7, "prompt": "This year, there were 142 million people employed and 12 million people unemployed. What is the unemployment rate?", "choices": ["a. 4.9%", "b. 92.2%", "c. 7.8%", "d. 8.5%"], "correct": 2, "feedback": "The unemployment rate is unemployed divided by the labor force, so 12 / (142 + 12) ≈ 7.8%."}, {"id": 8, "prompt": "If the economy is expanding beyond its long-run capabilities, we know that", "choices": ["a. we are in a recession.", "b. actual unemployment is above its natural rate.", "c. actual unemployment is at its natural rate.", "d. actual unemployment is less than its natural rate."], "correct": 3, "feedback": "When output is above long-run potential, unemployment is typically below its natural rate."}, {"id": 9, "prompt": "Annual real per capita gross domestic product (GDP) in Western Europe was roughly $31,000 in 2000. If it grew by 4 percent the following year, by 2001 the annual real per capita GDP would be", "choices": ["a. $32,240.", "b. $57,800.", "c. $31,400.", "d. $35,910."], "correct": 0, "feedback": "A 4% increase means multiplying by 1.04, so 31,000 × 1.04 = 32,240."}, {"id": 10, "prompt": "In 1950, Nicaragua and Brazil had roughly the same size economies. Now, Brazil’s economy is almost five times as large as Nicaragua’s. This is most likely because", "choices": ["a. Brazil had almost no trade with other countries.", "b. Nicaragua had higher taxes and higher government spending.", "c. Brazil had more/better resources and technology.", "d. Nicaragua had less government regulation."], "correct": 2, "feedback": "Long-run growth differences are usually driven by productivity, resources, technology, and institutions."}, {"id": 11, "prompt": "An economy is in the steady state if", "choices": ["a. investment equals depreciation.", "b. capital grows at a constant rate.", "c. investment equals zero.", "d. there are no diminishing returns."], "correct": 0, "feedback": "At the steady state, investment just covers depreciation, so the capital stock stays constant."}, {"id": 12, "prompt": "The marginal product of an input is defined as the", "choices": ["a. change in output.", "b. change in output from each new input.", "c. change in input.", "d. cost of the input."], "correct": 1, "feedback": "Marginal product measures the extra output produced by adding one more unit of an input."}, {"id": 13, "prompt": "Why do institutions such as private property rights promote economic growth?", "choices": ["a. Private property rights guarantee that the economy is stable in the short run, which encourages investment.", "b. Private property rights are usually forced on a country, whereas collective ownership is voluntarily adopted.", "c. Private property rights create an incentive to maximize the value of one’s property, which is not true when property is collectively owned.", "d. Private property rights guarantee that everyone will have equal amounts of property."], "correct": 2, "feedback": "Secure property rights strengthen incentives to invest, maintain assets, and use resources productively."}, {"id": 14, "prompt": "New computer technologies can be expected to", "choices": ["a. decrease aggregate demand.", "b. increase the price level.", "c. decrease aggregate supply.", "d. increase long-run aggregate supply."], "correct": 3, "feedback": "Better technology raises productive capacity, which shifts LRAS to the right."}, {"id": 15, "prompt": "If the price level falls but workers are reluctant to accept a pay cut, this is an example of", "choices": ["a. menu costs.", "b. a supply shock.", "c. money illusion.", "d. a social norm."], "correct": 2, "feedback": "Money illusion means focusing on nominal wages rather than real purchasing power."}, {"id": 16, "prompt": "________ would cause a rightward shift of the aggregate demand curve.", "choices": ["a. A decrease in the expected price level", "b. An increase in expected income", "c. A decrease in foreign income", "d. A decrease in real wealth"], "correct": 1, "feedback": "Higher expected income encourages more current consumption, shifting AD to the right."}, {"id": 17, "prompt": "Which is NOT an increasing aspect of the federal budget?", "choices": ["a. Social Security", "b. Medicare", "c. discretionary outlays", "d. mandatory outlays"], "correct": 2, "feedback": "Mandatory programs like Social Security and Medicare have grown, while discretionary outlays have not been the main rising component."}, {"id": 18, "prompt": "The most relevant tax rate for making decisions about earning additional income is the ________ tax rate.", "choices": ["a. marginal", "b. sales", "c. income", "d. average"], "correct": 0, "feedback": "The marginal tax rate applies to the next dollar earned, so it is the relevant rate for incremental decisions."}, {"id": 19, "prompt": "If the U.S. government runs a budget surplus this year, what will happen to the national debt?", "choices": ["a. It will increase", "b. It will decrease", "c. It won’t change", "d. It’s impossible to say"], "correct": 1, "feedback": "A budget surplus means the government takes in more than it spends, which reduces the national debt."}, {"id": 20, "prompt": "Expansionary fiscal policy occurs when the ________ to stimulate the economy toward expansion.", "choices": ["a. government decreases spending or increases taxes", "b. government increases spending or increases taxes", "c. government increases spending or decreases taxes", "d. Federal Reserve increases money supply"], "correct": 2, "feedback": "Expansionary fiscal policy raises aggregate demand through higher government spending, lower taxes, or both."}, {"id": 21, "prompt": "Given MPC is the marginal propensity to consume, the formula for the spending multiplier is", "choices": ["a. 1 −MPC.", "b. 1 / (1 −MPC).", "c. 1 / MPC.", "d. 1 / (1 +MPC)."], "correct": 1, "feedback": "The simple spending multiplier is 1 divided by 1 minus MPC."}, {"id": 22, "prompt": "Money does NOT function as a(n)", "choices": ["a. unit of account.", "b. item to barter.", "c. medium of exchange.", "d. store of value."], "correct": 1, "feedback": "Money replaces barter; it is not itself an item to barter in the usual sense."}, {"id": 23, "prompt": "If the reserve ratio is 10 percent, what is the simple deposit multiplier?", "choices": ["a. 10", "b. 20", "c. 100", "d. 5"], "correct": 0, "feedback": "The simple deposit multiplier is 1 / reserve ratio = 1 / 0.10 = 10."}, {"id": 24, "prompt": "The purchase of existing U.S. Treasury securities by the Federal Reserve will", "choices": ["a. have no effect on the money supply.", "b. decrease the money supply.", "c. decrease the reserves at banks.", "d. increase the money supply."], "correct": 3, "feedback": "When the Fed buys securities, it injects reserves into the banking system and expands the money supply."}, {"id": 25, "prompt": "Expansionary monetary policy makes the aggregate demand curve", "choices": ["a. shift to the left.", "b. shift to the right.", "c. become flatter.", "d. remain static."], "correct": 1, "feedback": "Expansionary monetary policy lowers interest rates and boosts spending, shifting AD right."}, {"id": 26, "prompt": "According to the theory of monetary neutrality, in the long run,", "choices": ["a. monetary policy is always more effective than fiscal policy.", "b. fiscal policy is always more effective than monetary policy.", "c. contractionary monetary policy is more effective than expansionary monetary policy.", "d. there is a lack of real economic effects from monetary policy."], "correct": 3, "feedback": "Monetary neutrality says money mainly affects nominal variables in the long run, not real output or employment."}, {"id": 27, "prompt": "The Phillips curve", "choices": ["a. holds that people’s expectations of future inflation are based on their most recent experiences.", "b. indicates a short-run inverse relationship between inflation and unemployment rates.", "c. shows the combination of high unemployment rates and high inflation.", "d. is perfectly vertical in the short-run."], "correct": 1, "feedback": "In the short run, the Phillips curve slopes downward: lower unemployment goes with higher inflation. It becomes vertical only in the long run, at the natural rate of unemployment."}, {"id": 28, "prompt": "A country has a trade surplus when", "choices": ["a. its imports exceed its exports.", "b. its government’s revenue exceeds its spending.", "c. its exports equal its imports.", "d. its exports exceed its imports."], "correct": 3, "feedback": "A trade surplus means exports exceed imports, so net exports are positive. Government revenue exceeding spending is a budget surplus, which is a different concept."}, {"id": 29, "prompt": "Which of the following is an example of a tariff?", "choices": ["a. Mexico limiting imports of U.S. corn to 2 million tons per year.", "b. Brazil paying farmers to increase coffee exports.", "c. Canada refusing to trade with a particular country.", "d. Japan charging a 10 percent tax on imported bicycles."], "correct": 3, "feedback": "A tariff is a tax on imported goods. Limiting the quantity of imports is a quota, paying exporters is a subsidy, and refusing to trade is an embargo."}, {"id": 30, "prompt": "If specialization and outsourcing can harm domestic workers, why do countries still engage in trade?", "choices": ["a. Most workers have little influence on politicians and are ignored.", "b. The gains from trade far outweigh the costs, and the economy benefits overall.", "c. Domestic workers can move to a country with a greater need for their skills.", "d. Welfare programs can support unemployed workers."], "correct": 1, "feedback": "Trade can create winners and losers, but the total gains from specialization and exchange are usually positive overall."}];
+    let current = 0;
+    let selected = Array(questions.length).fill(null);
+    let submitted = Array(questions.length).fill(false);
+
+    const questionNumber = document.getElementById('questionNumber');
+    const questionText = document.getElementById('questionText');
+    const choicesEl = document.getElementById('choices');
+    const feedbackEl = document.getElementById('feedback');
+    const progressText = document.getElementById('progressText');
+    const progressBar = document.getElementById('progressBar');
+    const scoreValue = document.getElementById('scoreValue');
+    const percentValue = document.getElementById('percentValue');
+    const navGrid = document.getElementById('navGrid');
+    const checkBtn = document.getElementById('checkBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const restartBtn = document.getElementById('restartBtn');
+
+    function answeredCount() {
+      return submitted.filter(Boolean).length;
+    }
+
+    function scoreCount() {
+      let score = 0;
+      for (let i = 0; i < questions.length; i++) {
+        if (submitted[i] && selected[i] === questions[i].correct) score++;
+      }
+      return score;
+    }
+
+    function renderNavigator() {
+      navGrid.innerHTML = '';
+      questions.forEach((q, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'nav-btn';
+        btn.textContent = q.id;
+        if (i === current) {
+          btn.classList.add('current');
+          btn.setAttribute('aria-current', 'true');
+        }
+        let statusLabel = 'unanswered';
+        if (submitted[i]) {
+          const correct = selected[i] === q.correct;
+          btn.classList.add(correct ? 'correct' : 'incorrect');
+          statusLabel = correct ? 'correct' : 'incorrect';
+        }
+        btn.setAttribute('aria-label', `Question ${q.id}, ${statusLabel}${i === current ? ', current' : ''}`);
+        btn.addEventListener('click', () => {
+          current = i;
+          render(true);
+        });
+        navGrid.appendChild(btn);
+      });
+    }
+
+    function renderChoices() {
+      choicesEl.innerHTML = '';
+      choicesEl.setAttribute('role', 'radiogroup');
+      choicesEl.setAttribute('aria-labelledby', 'questionText');
+      const q = questions[current];
+      q.choices.forEach((choice, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice';
+        btn.setAttribute('role', 'radio');
+
+        const isSelected = selected[current] === index;
+        btn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+
+        let indicatorHtml = '';
+        if (submitted[current]) {
+          if (index === q.correct) {
+            btn.classList.add('correct');
+            btn.setAttribute('aria-label', choice + ' — correct answer');
+            indicatorHtml = '<span class="choice-icon" aria-hidden="true">✓</span>';
+          } else if (isSelected && index !== q.correct) {
+            btn.classList.add('incorrect');
+            btn.setAttribute('aria-label', choice + ' — incorrect');
+            indicatorHtml = '<span class="choice-icon" aria-hidden="true">✗</span>';
+          }
+        } else {
+          if (isSelected) btn.classList.add('selected');
+        }
+
+        btn.innerHTML = indicatorHtml + choice;
+
+        btn.addEventListener('click', () => {
+          if (submitted[current]) return;
+          selected[current] = index;
+          render();
+        });
+
+        choicesEl.appendChild(btn);
+      });
+    }
+
+    function renderFeedback() {
+      feedbackEl.innerHTML = '';
+      if (!submitted[current]) return;
+
+      const q = questions[current];
+      const box = document.createElement('div');
+      const correct = selected[current] === q.correct;
+      box.className = 'feedback ' + (correct ? 'correct' : 'incorrect');
+      box.innerHTML = '<strong>' +
+        (correct ? 'Correct.' : 'Incorrect. Correct answer: ' + q.choices[q.correct] + '.') +
+        '</strong> ' + q.feedback;
+
+      feedbackEl.appendChild(box);
+    }
+
+    function renderStats() {
+      const answered = answeredCount();
+      const score = scoreCount();
+      progressText.textContent = `${answered} / ${questions.length}`;
+      progressBar.style.width = `${(answered / questions.length) * 100}%`;
+      progressBar.setAttribute('aria-valuenow', answered);
+      progressBar.setAttribute('aria-valuetext', `${answered} of ${questions.length} questions answered`);
+      scoreValue.textContent = score;
+      percentValue.textContent = (answered ? Math.round((score / answered) * 100) : 0) + '%';
+    }
+
+    function render(moveFocus = false) {
+      const q = questions[current];
+      questionNumber.textContent = `Question ${q.id} of ${questions.length}`;
+      questionText.textContent = q.prompt;
+      renderChoices();
+      renderFeedback();
+      renderStats();
+      renderNavigator();
+
+      checkBtn.disabled = selected[current] === null || submitted[current];
+      checkBtn.setAttribute('aria-disabled', checkBtn.disabled ? 'true' : 'false');
+      checkBtn.style.opacity = checkBtn.disabled ? '0.4' : '1';
+
+      prevBtn.disabled = current === 0;
+      nextBtn.disabled = current === questions.length - 1;
+      prevBtn.setAttribute('aria-disabled', prevBtn.disabled ? 'true' : 'false');
+      nextBtn.setAttribute('aria-disabled', nextBtn.disabled ? 'true' : 'false');
+      prevBtn.style.opacity = prevBtn.disabled ? '0.4' : '1';
+      nextBtn.style.opacity = nextBtn.disabled ? '0.4' : '1';
+
+      if (moveFocus) {
+        questionText.focus();
+      }
+    }
+
+    checkBtn.addEventListener('click', () => {
+      if (selected[current] === null) return;
+      submitted[current] = true;
+      render(false);
+    });
+
+    prevBtn.addEventListener('click', () => {
+      if (current > 0) {
+        current--;
+        render(true);
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (current < questions.length - 1) {
+        current++;
+        render(true);
+      }
+    });
+
+    restartBtn.addEventListener('click', () => {
+      current = 0;
+      selected = Array(questions.length).fill(null);
+      submitted = Array(questions.length).fill(false);
+      render(true);
+    });
+
+    render();
+  </script>
+</body>
+</html>
